@@ -1,0 +1,12 @@
+{
+  "description": "인공지능, 머신러닝, 신기술의 최신 정보를 신뢰할 수 있는 정보원.",
+  "categories": "카테고리",
+  "company": "회사",
+  "about": "회사 소개",
+  "contact": "문의하기",
+  "careers": "채용 정보",
+  "privacy": "개인정보 보호정책",
+  "terms": "서비스 이용 약관",
+  "rss": "RSS 피드",
+  "copyright": "© {year} AI 뉴스 스테이션. 모든 권리 보유."
+}

@@ -1,0 +1,19 @@
+{
+  "home": "首页",
+  "technology": "技术",
+  "research": "研究",
+  "business": "商业",
+  "healthcare": "医疗",
+  "ethics": "伦理",
+  "startups": "初创公司",
+  "search": "搜索AI主题、公司、人物...",
+  "searchShort": "搜索...",
+  "account": "账户",
+  "login": "登录",
+  "logout": "退出",
+  "register": "注册",
+  "admin": "管理后台",
+  "profile": "个人资料",
+  "settings": "设置",
+  "cancel": "取消"
+}

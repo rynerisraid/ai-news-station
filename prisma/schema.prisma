@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  password_hash String
+  name          String
+  role          String   @default("user")
+  avatar_url    String?
+  bio           String?
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @default(now())
+
+  // Relations
+  articles   Article[]
+  comments   Comment[]
+  bookmarks  Bookmark[]
+}
+
+model Category {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  slug       String   @unique
+  description String?
+  color      String   @default("#000000")
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  // Relations
+  articles Article[]
+}
+
+model Article {
+  id              Int       @id @default(autoincrement())
+  title           String
+  slug            String    @unique
+  excerpt         String?
+  content         String
+  featured_image_url String?
+  status          String    @default("draft")
+  is_featured     Boolean   @default(false)
+  read_time       Int       @default(5)
+  views_count     Int       @default(0)
+  published_at    DateTime?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @default(now())
+
+  // Foreign keys
+  category_id Int?
+  author_id   Int?
+
+  // Relations
+  category    Category?  @relation(fields: [category_id], references: [id])
+  author      User?      @relation(fields: [author_id], references: [id])
+  tags        Tag[]      @relation("ArticleTags")
+  comments    Comment[]
+  bookmarks   Bookmark[]
+}
+
+model Tag {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  slug       String   @unique
+  created_at DateTime @default(now())
+
+  // Relations
+  articles Article[] @relation("ArticleTags")
+}
+
+model Comment {
+  id         Int      @id @default(autoincrement())
+  content    String
+  is_approved Boolean @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  // Foreign keys
+  article_id Int?
+  user_id    Int?
+  parent_id  Int?
+
+  // Relations
+  article   Article? @relation(fields: [article_id], references: [id])
+  user      User?    @relation(fields: [user_id], references: [id])
+  parent    Comment? @relation("CommentReplies", fields: [parent_id], references: [id])
+  replies   Comment[] @relation("CommentReplies")
+}
+
+model Bookmark {
+  id         Int      @id @default(autoincrement())
+  created_at DateTime @default(now())
+
+  // Foreign keys
+  user_id    Int
+  article_id Int
+
+  // Relations
+  user    User    @relation(fields: [user_id], references: [id])
+  article Article @relation(fields: [article_id], references: [id])
+
+  @@unique([user_id, article_id])
+}
+
+model NewsletterSubscription {
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  is_active       Boolean   @default(true)
+  subscribed_at   DateTime  @default(now())
+  unsubscribed_at DateTime?
+
+  created_at      DateTime  @default(now())
+}

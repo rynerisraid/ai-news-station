@@ -1,0 +1,13 @@
+{
+  "dashboard": "管理后台",
+  "welcome": "欢迎回来，{name}",
+  "totalArticles": "文章总数",
+  "totalUsers": "用户总数",
+  "totalCategories": "分类数量",
+  "totalSubscribers": "订阅者数量",
+  "recentArticles": "最新文章",
+  "createArticle": "创建文章",
+  "manageUsers": "用户管理",
+  "manageCategories": "分类管理",
+  "analytics": "数据分析"
+}

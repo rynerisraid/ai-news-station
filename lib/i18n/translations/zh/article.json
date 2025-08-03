@@ -1,0 +1,12 @@
+{
+  "publishedAt": "发布于 {date}",
+  "updatedAt": "更新于 {date}",
+  "author": "作者：{name}",
+  "category": "分类",
+  "tags": "标签",
+  "share": "分享",
+  "bookmark": "收藏",
+  "comments": "评论",
+  "relatedArticles": "相关文章",
+  "backToList": "返回文章列表"
+}

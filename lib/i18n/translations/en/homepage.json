@@ -1,0 +1,16 @@
+{
+  "title": "AI News Station",
+  "subtitle": "Your trusted source for the latest developments in artificial intelligence",
+  "featuredStory": "Featured Story",
+  "latestNews": "Latest News",
+  "trendingTopics": "Trending Topics",
+  "expertAnalysis": "Expert Analysis",
+  "newsletter": {
+    "title": "Stay Updated",
+    "description": "Get the latest AI news delivered to your inbox",
+    "placeholder": "Enter your email",
+    "subscribe": "Subscribe",
+    "success": "Successfully subscribed!",
+    "error": "Subscription failed. Please try again."
+  }
+}

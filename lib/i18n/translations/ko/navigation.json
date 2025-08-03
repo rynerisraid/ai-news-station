@@ -1,0 +1,19 @@
+{
+  "home": "홈",
+  "technology": "기술",
+  "research": "연구",
+  "business": "비즈니스",
+  "healthcare": "헬스케어",
+  "ethics": "윤리",
+  "startups": "스타트업",
+  "search": "AI 주제, 회사, 인물 검색...",
+  "searchShort": "검색...",
+  "account": "계정",
+  "login": "로그인",
+  "logout": "로그아웃",
+  "register": "회원가입",
+  "admin": "관리자 대시보드",
+  "profile": "프로필",
+  "settings": "설정",
+  "cancel": "취소"
+}

@@ -1,0 +1,20 @@
+{
+  "loading": "読み込み中...",
+  "error": "エラー",
+  "success": "成功",
+  "save": "保存",
+  "cancel": "キャンセル",
+  "delete": "削除",
+  "edit": "編集",
+  "create": "作成",
+  "update": "更新",
+  "submit": "送信",
+  "close": "閉じる",
+  "back": "戻る",
+  "next": "次へ",
+  "previous": "前へ",
+  "readMore": "続きを読む",
+  "readTime": "{minutes}分で読める",
+  "viewsCount": "{count}回表示",
+  "commentsCount": "{count}コメント"
+}

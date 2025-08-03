@@ -1,0 +1,13 @@
+{
+  "dashboard": "관리자 대시보드",
+  "welcome": "환영합니다, {name}님",
+  "totalArticles": "총 기사 수",
+  "totalUsers": "총 사용자 수",
+  "totalCategories": "카테고리 수",
+  "totalSubscribers": "구독자 수",
+  "recentArticles": "최근 기사",
+  "createArticle": "기사 생성",
+  "manageUsers": "사용자 관리",
+  "manageCategories": "카테고리 관리",
+  "analytics": "분석"
+}

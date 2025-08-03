@@ -1,0 +1,16 @@
+{
+  "title": "AIニュースステーション",
+  "subtitle": "人工知能の最新動向を信頼できる情報源",
+  "featuredStory": "特集記事",
+  "latestNews": "最新ニュース",
+  "trendingTopics": "トレンドトピックス",
+  "expertAnalysis": "エキスパート分析",
+  "newsletter": {
+    "title": "最新情報を入手",
+    "description": "最新のAIニュースをお届けします",
+    "placeholder": "メールアドレスを入力",
+    "subscribe": "購読する",
+    "success": "購読に成功しました！",
+    "error": "購読に失敗しました。もう一度お試しください。"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "publishedAt": "公開日 {date}",
+  "updatedAt": "更新日 {date}",
+  "author": "著者：{name}",
+  "category": "カテゴリ",
+  "tags": "タグ",
+  "share": "共有",
+  "bookmark": "ブックマーク",
+  "comments": "コメント",
+  "relatedArticles": "関連記事",
+  "backToList": "記事一覧に戻る"
+}

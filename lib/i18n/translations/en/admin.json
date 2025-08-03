@@ -1,0 +1,13 @@
+{
+  "dashboard": "Admin Dashboard",
+  "welcome": "Welcome back, {name}",
+  "totalArticles": "Total Articles",
+  "totalUsers": "Total Users",
+  "totalCategories": "Categories",
+  "totalSubscribers": "Subscribers",
+  "recentArticles": "Recent Articles",
+  "createArticle": "Create Article",
+  "manageUsers": "Manage Users",
+  "manageCategories": "Manage Categories",
+  "analytics": "Analytics"
+}

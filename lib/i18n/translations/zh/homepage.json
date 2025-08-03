@@ -1,0 +1,16 @@
+{
+  "title": "AI新闻站",
+  "subtitle": "您值得信赖的人工智能最新发展资讯来源",
+  "featuredStory": "精选报道",
+  "latestNews": "最新资讯",
+  "trendingTopics": "热门话题",
+  "expertAnalysis": "专家分析",
+  "newsletter": {
+    "title": "保持更新",
+    "description": "获取最新的AI新闻推送到您的邮箱",
+    "placeholder": "输入您的邮箱",
+    "subscribe": "订阅",
+    "success": "订阅成功！",
+    "error": "订阅失败，请重试。"
+  }
+}

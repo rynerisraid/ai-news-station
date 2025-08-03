@@ -1,0 +1,16 @@
+{
+  "title": "AI 뉴스 스테이션",
+  "subtitle": "인공지능 최신 동향을 신뢰할 수 있는 정보원",
+  "featuredStory": "주요 기사",
+  "latestNews": "최신 뉴스",
+  "trendingTopics": "트렌드 토픽",
+  "expertAnalysis": "전문가 분석",
+  "newsletter": {
+    "title": "업데이트 소식 받기",
+    "description": "최신 AI 뉴스를 메일로 받아보세요",
+    "placeholder": "이메일 주소 입력",
+    "subscribe": "구독하기",
+    "success": "구독이 완료되었습니다!",
+    "error": "구독에 실패했습니다. 다시 시도해 주세요."
+  }
+}

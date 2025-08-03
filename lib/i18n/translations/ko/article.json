@@ -1,0 +1,12 @@
+{
+  "publishedAt": "게시일 {date}",
+  "updatedAt": "수정일 {date}",
+  "author": "작성자：{name}",
+  "category": "카테고리",
+  "tags": "태그",
+  "share": "공유",
+  "bookmark": "북마크",
+  "comments": "댓글",
+  "relatedArticles": "관련 기사",
+  "backToList": "기사 목록으로 돌아가기"
+}

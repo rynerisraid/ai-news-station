@@ -1,0 +1,13 @@
+{
+  "dashboard": "管理ダッシュボード",
+  "welcome": "おかえりなさい、{name}さん",
+  "totalArticles": "記事総数",
+  "totalUsers": "ユーザー総数",
+  "totalCategories": "カテゴリ数",
+  "totalSubscribers": "購読者数",
+  "recentArticles": "最新記事",
+  "createArticle": "記事を作成",
+  "manageUsers": "ユーザー管理",
+  "manageCategories": "カテゴリ管理",
+  "analytics": "分析"
+}

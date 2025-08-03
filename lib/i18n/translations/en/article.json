@@ -1,0 +1,12 @@
+{
+  "publishedAt": "Published {date}",
+  "updatedAt": "Updated {date}",
+  "author": "By {name}",
+  "category": "Category",
+  "tags": "Tags",
+  "share": "Share",
+  "bookmark": "Bookmark",
+  "comments": "Comments",
+  "relatedArticles": "Related Articles",
+  "backToList": "Back to Articles"
+}

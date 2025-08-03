@@ -1,0 +1,19 @@
+{
+  "home": "Home",
+  "technology": "Technology",
+  "research": "Research",
+  "business": "Business",
+  "healthcare": "Healthcare",
+  "ethics": "Ethics",
+  "startups": "Startups",
+  "search": "Search AI topics, companies, people...",
+  "searchShort": "Search...",
+  "account": "Account",
+  "login": "Login",
+  "logout": "Logout",
+  "register": "Register",
+  "admin": "Admin Dashboard",
+  "profile": "Profile",
+  "settings": "Settings",
+  "cancel": "Cancel"
+}

@@ -1,0 +1,19 @@
+{
+  "home": "ホーム",
+  "technology": "テクノロジー",
+  "research": "研究",
+  "business": "ビジネス",
+  "healthcare": "ヘルスケア",
+  "ethics": "倫理",
+  "startups": "スタートアップ",
+  "search": "AIトピック、企業、人物を検索...",
+  "searchShort": "検索...",
+  "account": "アカウント",
+  "login": "ログイン",
+  "logout": "ログアウト",
+  "register": "登録",
+  "admin": "管理ダッシュボード",
+  "profile": "プロフィール",
+  "settings": "設定",
+  "cancel": "キャンセル"
+}
