@@ -1,64 +1,79 @@
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { db } from "@/lib/db";
+import { subscriptions } from "@/lib/db/schema/favor";
+import { eq } from "drizzle-orm";
 
 export class NewsletterService {
   static async subscribe(email: string) {
     try {
       // Check if already subscribed
-      const existing = await prisma.newsletterSubscription.findUnique({
-        where: { email }
-      })
+      const existingResult = await db
+        .select()
+        .from(subscriptions)
+        .where(eq(subscriptions.email, email))
+        .limit(1);
+      const existing = existingResult[0];
 
       if (existing) {
         if (existing.is_active) {
-          return existing
+          return existing;
         } else {
           // Re-activate subscription
-          return await prisma.newsletterSubscription.update({
-            where: { id: existing.id },
-            data: {
+          const result = await db
+            .update(subscriptions)
+            .set({
               is_active: true,
               unsubscribed_at: null,
-              updated_at: new Date()
-            }
-          })
+              updated_at: new Date(),
+            })
+            .where(eq(subscriptions.id, existing.id))
+            .returning();
+
+          return result[0];
         }
       }
 
       // Create new subscription
-      return await prisma.newsletterSubscription.create({
-        data: {
+      const result = await db
+        .insert(subscriptions)
+        .values({
           email,
           is_active: true,
-          subscribed_at: new Date()
-        }
-      })
+          subscribed_at: new Date(),
+        })
+        .returning();
+
+      return result[0];
     } catch (error) {
-      throw error
+      throw error;
     }
   }
 
   static async unsubscribe(email: string) {
     try {
-      const subscription = await prisma.newsletterSubscription.findUnique({
-        where: { email }
-      })
+      const existingResult = await db
+        .select()
+        .from(subscriptions)
+        .where(eq(subscriptions.email, email))
+        .limit(1);
+      const subscription = existingResult[0];
 
       if (!subscription) {
-        throw new Error('Subscription not found')
+        throw new Error("Subscription not found");
       }
 
-      return await prisma.newsletterSubscription.update({
-        where: { id: subscription.id },
-        data: {
+      const result = await db
+        .update(subscriptions)
+        .set({
           is_active: false,
           unsubscribed_at: new Date(),
-          updated_at: new Date()
-        }
-      })
+          updated_at: new Date(),
+        })
+        .where(eq(subscriptions.id, subscription.id))
+        .returning();
+
+      return result[0];
     } catch (error) {
-      throw error
+      throw error;
     }
   }
 }

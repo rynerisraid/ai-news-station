@@ -1,9 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { PrismaClient } from '@prisma/client'
+import { db } from "@/lib/db"
+import { sql } from "drizzle-orm"
 import { cache } from "@/lib/cache"
 import { logger } from "@/lib/logger"
-
-const prisma = new PrismaClient()
 
 export async function GET(request: NextRequest) {
   try {
@@ -14,12 +13,12 @@ export async function GET(request: NextRequest) {
     let dbInfo = {}
     
     try {
-      await prisma.$queryRaw`SELECT 1`
+      await db.execute(sql`SELECT 1`)
       dbHealthy = true
       dbInfo = {
         status: 'Connected'
       }
-    } catch (error) {
+    } catch (error: any) {
       dbHealthy = false
       dbInfo = {
         status: 'Disconnected',
@@ -57,8 +56,6 @@ export async function GET(request: NextRequest) {
       },
       system: systemInfo,
     }
-
-    await prisma.$disconnect()
 
     return NextResponse.json(healthStatus, { 
       status: dbHealthy ? 200 : 503 

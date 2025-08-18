@@ -1,52 +1,52 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { UserIcon, LogOut, Settings, Shield } from "lucide-react"
-import { useTranslations } from "next-intl"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { UserIcon, LogOut, Settings, Shield } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { signOut } from "next-auth/react"
+} from "@/components/ui/dropdown-menu";
+import { signOut } from "next-auth/react";
 
 interface User {
-  id: number | string
-  email: string
-  name: string
-  role: string
-  avatar_url?: string
+  id: number | string;
+  email: string;
+  name: string;
+  role: string;
+  avatar_url?: string;
 }
 
 interface UserProfileDropdownProps {
-  user: User
+  user: User;
 }
 
 export function UserProfileDropdown({ user }: UserProfileDropdownProps) {
-  const router = useRouter()
-  const t = useTranslations("navigation")
+  const router = useRouter();
+  const t = useTranslations("navigation");
 
   const handleLogout = async () => {
     try {
       // 使用 NextAuth 的 signOut 方法
-      await signOut({ 
-        callbackUrl: '/',  // 登出后重定向到首页
-        redirect: true     // 执行重定向
+      await signOut({
+        callbackUrl: "/", // 登出后重定向到首页
+        redirect: true, // 执行重定向
       });
     } catch (error) {
-      console.error("Logout failed:", error)
+      console.error("Logout failed:", error);
       // 如果 NextAuth 登出失败，仍然清理本地存储并重定向
-      localStorage.removeItem("token")
-      localStorage.removeItem("user")
-      router.push("/")
-      router.refresh()
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      router.push("/");
+      router.refresh();
     }
-  }
+  };
 
   return (
     <DropdownMenu>
@@ -63,12 +63,11 @@ export function UserProfileDropdown({ user }: UserProfileDropdownProps) {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent 
-        className="w-64 dark:bg-gray-800 dark:border-gray-700" 
-        align="end" 
+      <DropdownMenuContent
+        className="w-64 dark:bg-gray-800 dark:border-gray-700"
+        align="end"
         forceMount
-        sideOffset={8}
-      >
+        sideOffset={8}>
         {/* 用户信息放在最顶部 */}
         <div className="flex items-center gap-3 p-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
           {user.avatar_url ? (
@@ -91,37 +90,39 @@ export function UserProfileDropdown({ user }: UserProfileDropdownProps) {
             </p>
           </div>
         </div>
-        
+
         <div className="py-1">
           <DropdownMenuItem asChild>
-            <Link href="/admin" className="flex items-center">
+            <Link href="/dashboard" className="flex items-center">
               <Shield className="mr-2 h-4 w-4 dark:text-cyan-200/70" />
-              <span className="dark:text-cyan-100">{t('admin')}</span>
+              <span className="dark:text-cyan-100">{t("admin")}</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/profile" className="flex items-center">
               <UserIcon className="mr-2 h-4 w-4 dark:text-cyan-200/70" />
-              <span className="dark:text-cyan-100">{t('profile')}</span>
+              <span className="dark:text-cyan-100">{t("profile")}</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/settings" className="flex items-center">
               <Settings className="mr-2 h-4 w-4 dark:text-cyan-200/70" />
-              <span className="dark:text-cyan-100">{t('settings')}</span>
+              <span className="dark:text-cyan-100">{t("settings")}</span>
             </Link>
           </DropdownMenuItem>
         </div>
-        
+
         <DropdownMenuSeparator className="dark:bg-gray-700" />
-        
+
         <div className="py-1">
-          <DropdownMenuItem onClick={handleLogout} className="flex items-center">
+          <DropdownMenuItem
+            onClick={handleLogout}
+            className="flex items-center">
             <LogOut className="mr-2 h-4 w-4 dark:text-cyan-200/70" />
-            <span className="dark:text-cyan-100">{t('logout')}</span>
+            <span className="dark:text-cyan-100">{t("logout")}</span>
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }

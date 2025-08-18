@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { PrismaClient } from '@prisma/client'
-import { auth } from "@/lib/auth"
+import { db } from "@/lib/db"
+import { auth } from "@/lib/auth/nextauth"
 import { withCache } from "@/lib/cache"
 import { logger } from "@/lib/logger"
-
-const prisma = new PrismaClient()
+import { articles, users, categories, comments, newsletter_subscriptions } from "@/lib/db/schema"
+import { sql, count, sum, eq, and, caseFn } from "drizzle-orm"
 
 export async function GET(request: NextRequest) {
   try {
@@ -29,91 +29,53 @@ export async function GET(request: NextRequest) {
           commentsStats,
           subscribersStats,
           viewsStats,
-          recentActivity,
         ] = await Promise.all([
           // Articles statistics
-          prisma.$queryRaw`
-            SELECT 
-              COUNT(*) as total,
-              COUNT(CASE WHEN status = 'published' THEN 1 END) as published,
-              COUNT(CASE WHEN status = 'draft' THEN 1 END) as drafts,
-              COUNT(CASE WHEN status = 'archived' THEN 1 END) as archived,
-              COUNT(CASE WHEN is_featured = true THEN 1 END) as featured,
-              COALESCE(SUM(views_count), 0) as total_views
-            FROM articles
-          ` as any,
+          db.select({
+            total: count(),
+            published: count(caseFn().when(eq(articles.status, 'published')).then(articles.id)),
+            drafts: count(caseFn().when(eq(articles.status, 'draft')).then(articles.id)),
+            archived: count(caseFn().when(eq(articles.status, 'archived')).then(articles.id)),
+            featured: count(caseFn().when(eq(articles.is_featured, true)).then(articles.id)),
+            total_views: sum(articles.views_count),
+          }).from(articles),
           
           // Users statistics
-          prisma.$queryRaw`
-            SELECT 
-              COUNT(*) as total,
-              COUNT(CASE WHEN is_active = true THEN 1 END) as active,
-              COUNT(CASE WHEN is_active = false THEN 1 END) as inactive,
-              COUNT(CASE WHEN role = 'admin' THEN 1 END) as admins,
-              COUNT(CASE WHEN role = 'editor' THEN 1 END) as editors,
-              COUNT(CASE WHEN role = 'author' THEN 1 END) as authors,
-              COUNT(CASE WHEN role = 'user' THEN 1 END) as users
-            FROM users
-          ` as any,
+          db.select({
+            total: count(),
+            active: count(caseFn().when(eq(users.is_active, true)).then(users.id)),
+            inactive: count(caseFn().when(eq(users.is_active, false)).then(users.id)),
+            admins: count(caseFn().when(eq(users.role, 'admin')).then(users.id)),
+            editors: count(caseFn().when(eq(users.role, 'editor')).then(users.id)),
+            authors: count(caseFn().when(eq(users.role, 'author')).then(users.id)),
+            users: count(caseFn().when(eq(users.role, 'user')).then(users.id)),
+          }).from(users),
           
           // Categories statistics
-          prisma.$queryRaw`
-            SELECT 
-              COUNT(*) as total,
-              COUNT(CASE WHEN is_active = true THEN 1 END) as active,
-              COUNT(CASE WHEN is_active = false THEN 1 END) as inactive
-            FROM categories
-          ` as any,
+          db.select({
+            total: count(),
+            active: count(caseFn().when(eq(categories.is_active, true)).then(categories.id)),
+            inactive: count(caseFn().when(eq(categories.is_active, false)).then(categories.id)),
+          }).from(categories),
           
           // Comments statistics
-          prisma.$queryRaw`
-            SELECT 
-              COUNT(*) as total,
-              COUNT(CASE WHEN is_approved = true THEN 1 END) as approved,
-              COUNT(CASE WHEN is_approved = false THEN 1 END) as pending
-            FROM comments
-          ` as any,
+          db.select({
+            total: count(),
+            approved: count(caseFn().when(eq(comments.is_approved, true)).then(comments.id)),
+            pending: count(caseFn().when(eq(comments.is_approved, false)).then(comments.id)),
+          }).from(comments),
           
           // Newsletter subscribers statistics
-          prisma.$queryRaw`
-            SELECT 
-              COUNT(*) as total,
-              COUNT(CASE WHEN is_active = true THEN 1 END) as active,
-              COUNT(CASE WHEN is_active = false THEN 1 END) as inactive
-            FROM newsletter_subscriptions
-          ` as any,
+          db.select({
+            total: count(),
+            active: count(caseFn().when(eq(newsletter_subscriptions.is_active, true)).then(newsletter_subscriptions.id)),
+            inactive: count(caseFn().when(eq(newsletter_subscriptions.is_active, false)).then(newsletter_subscriptions.id)),
+          }).from(newsletter_subscriptions),
           
-          // Views statistics (last 30 days)
-          prisma.$queryRaw`
-            SELECT 
-              DATE(created_at) as date,
-              SUM(views_count) as views
-            FROM articles 
-            WHERE created_at >= NOW() - INTERVAL '30 days'
-            GROUP BY DATE(created_at)
-            ORDER BY date
-          ` as any,
-          
-          // Recent activity
-          prisma.$queryRaw`
-            SELECT 
-              'article' as type,
-              title as title,
-              created_at as timestamp
-            FROM articles 
-            ORDER BY created_at DESC 
-            LIMIT 5
-            UNION ALL
-            SELECT 
-              'user' as type,
-              name as title,
-              created_at as timestamp
-            FROM users 
-            ORDER BY created_at DESC 
-            LIMIT 5
-            ORDER BY timestamp DESC
-            LIMIT 10
-          ` as any
+          // Views statistics (simplified)
+          db.select({
+            total_views: sum(articles.views_count),
+          }).from(articles),
         ])
 
         return {
@@ -122,14 +84,12 @@ export async function GET(request: NextRequest) {
           categories: categoriesStats[0],
           comments: commentsStats[0],
           subscribers: subscribersStats[0],
-          views: viewsStats,
-          recentActivity: recentActivity,
+          views: viewsStats[0],
         }
       },
       300 // Cache for 5 minutes
     )
 
-    await prisma.$disconnect()
 
     return NextResponse.json(stats)
   } catch (error) {

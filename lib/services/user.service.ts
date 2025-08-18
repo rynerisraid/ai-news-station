@@ -1,133 +1,116 @@
-import { PrismaClient } from '@prisma/client'
-import bcrypt from 'bcryptjs'
-
-const prisma = new PrismaClient()
+import { db } from "@/lib/db";
+import { users } from "@/lib/db/schema/users";
+import { eq, count, and, desc, like } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export interface CreateUserInput {
-  email: string
-  password: string
-  name: string
-  role?: string
-  bio?: string
-  avatar_url?: string
+  email: string;
+  password: string;
+  name: string;
+  role?: string;
+  avatar_url?: string;
 }
 
 export interface UpdateUserInput {
-  name?: string
-  bio?: string
-  avatar_url?: string
-  role?: string
-  is_active?: boolean
+  name?: string;
+  avatar_url?: string;
+  role?: string;
+  is_active?: boolean;
 }
+
+type User = typeof users.$inferSelect;
 
 export class UserService {
   static async getUserById(id: number) {
-    return await prisma.user.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        avatar_url: true,
-        bio: true,
-        is_active: true,
-        created_at: true,
-        updated_at: true
-      }
-    })
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+    return result[0] as User;
   }
 
   static async getUserByEmail(email: string) {
-    return await prisma.user.findUnique({
-      where: { email }
-    })
+    const result = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    return result[0] || null;
   }
 
   static async createUser(data: CreateUserInput) {
-    const hashedPassword = await bcrypt.hash(data.password, 10)
-    
-    return await prisma.user.create({
-      data: {
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    const result = await db
+      .insert(users)
+      .values({
         email: data.email,
         password_hash: hashedPassword,
         name: data.name,
-        role: data.role || 'user',
-        bio: data.bio,
-        avatar_url: data.avatar_url
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        avatar_url: true,
-        bio: true,
-        is_active: true,
-        created_at: true,
-        updated_at: true
-      }
-    })
+        role: data.role || "user",
+        avatar_url: data.avatar_url,
+      })
+      .returning({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        role: users.role,
+        avatar_url: users.avatar_url,
+        is_active: users.is_active,
+        created_at: users.created_at,
+        updated_at: users.updated_at,
+      });
+
+    return result[0];
   }
 
   static async updateUser(id: number, data: UpdateUserInput) {
-    return await prisma.user.update({
-      where: { id },
-      data: {
+    const result = await db
+      .update(users)
+      .set({
         name: data.name,
-        bio: data.bio,
         avatar_url: data.avatar_url,
         role: data.role,
         is_active: data.is_active,
-        updated_at: new Date()
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        avatar_url: true,
-        bio: true,
-        is_active: true,
-        created_at: true,
-        updated_at: true
-      }
-    })
+        updated_at: new Date(),
+      })
+      .where(eq(users.id, id))
+      .returning({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        role: users.role,
+        avatar_url: users.avatar_url,
+        is_active: users.is_active,
+        created_at: users.created_at,
+        updated_at: users.updated_at,
+      });
+
+    return result[0];
   }
 
   static async getAllUsers(page: number = 1, limit: number = 10) {
-    const skip = (page - 1) * limit
-    
-    const [users, total] = await Promise.all([
-      prisma.user.findMany({
-        skip,
-        take: limit,
-        orderBy: {
-          created_at: 'desc'
-        },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          role: true,
-          avatar_url: true,
-          bio: true,
-          is_active: true,
-          created_at: true,
-          updated_at: true
-        }
-      }),
-      prisma.user.count()
-    ])
+    const offset = (page - 1) * limit;
+
+    const [usersResult, countResult] = await Promise.all([
+      db
+        .select()
+        .from(users)
+        .orderBy(desc(users.created_at))
+        .limit(limit)
+        .offset(offset),
+      db.select({ count: count() }).from(users),
+    ]);
 
     return {
-      users,
+      users: usersResult,
       pagination: {
         page,
         limit,
-        total,
-        totalPages: Math.ceil(total / limit)
-      }
-    }
+        total: countResult[0].count,
+        totalPages: Math.ceil(countResult[0].count / limit),
+      },
+    };
   }
 }

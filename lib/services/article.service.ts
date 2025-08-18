@@ -1,202 +1,217 @@
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { db } from "@/lib/db";
+import { articles, categories } from "@/lib/db/schema/articles";
+import { users } from "@/lib/db/schema/users";
+import { eq, desc, and, like, count, sql } from "drizzle-orm";
 
 export interface CreateArticleInput {
-  title: string
-  slug: string
-  excerpt?: string
-  content: string
-  featured_image_url?: string
-  category_id?: number
-  author_id?: number
-  status?: string
-  is_featured?: boolean
-  read_time?: number
-  tags?: string[]
+  title: string;
+  slug: string;
+  excerpt?: string;
+  content: string;
+  featured_image_url?: string;
+  category_id?: number;
+  author_id?: number;
+  status?: string;
+  is_featured?: boolean;
+  read_time?: number;
+  tags?: string[];
 }
 
 export interface UpdateArticleInput {
-  title?: string
-  slug?: string
-  excerpt?: string
-  content?: string
-  featured_image_url?: string
-  category_id?: number
-  status?: string
-  is_featured?: boolean
-  read_time?: number
-  tags?: string[]
+  title?: string;
+  slug?: string;
+  excerpt?: string;
+  content?: string;
+  featured_image_url?: string;
+  category_id?: number;
+  status?: string;
+  is_featured?: boolean;
+  read_time?: number;
+  tags?: string[];
+}
+
+export interface GetArticlesFilter {
+  page?: number;
+  limit?: number;
+  status?: string;
+  categoryId?: number;
+  search?: string;
 }
 
 export class ArticleService {
+  static async getArticles(filter: GetArticlesFilter = {}) {
+    const { page = 1, limit = 10, status, categoryId, search } = filter;
+    const offset = (page - 1) * limit;
+
+    // 构建查询条件
+    const conditions = [];
+    if (status) {
+      conditions.push(eq(articles.status, status));
+    }
+    if (categoryId) {
+      conditions.push(eq(articles.category_id, categoryId));
+    }
+
+    const whereCondition = and(
+      ...conditions,
+      search ? like(articles.title, `%${search}%`) : undefined
+    );
+
+    // 执行查询
+    const [articlesResult, countResult] = await Promise.all([
+      db
+        .select({
+          articles,
+          categories,
+          users: {
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            avatar_url: users.avatar_url,
+          },
+        })
+        .from(articles)
+        .leftJoin(categories, eq(articles.category_id, categories.id))
+        .leftJoin(users, eq(articles.author_id, users.id))
+        .where(whereCondition)
+        .orderBy(desc(articles.created_at))
+        .limit(limit)
+        .offset(offset),
+
+      db
+        .select({
+          count: count(),
+        })
+        .from(articles)
+        .where(whereCondition),
+    ]);
+
+    // 转换结果格式
+    const formattedArticles = articlesResult.map((result) => ({
+      ...result.articles,
+      category: result.categories || null,
+      author: result.users || null,
+    }));
+
+    return {
+      articles: formattedArticles,
+      pagination: {
+        page,
+        limit,
+        total: countResult[0].count,
+        totalPages: Math.ceil(countResult[0].count / limit),
+      },
+    };
+  }
+
   static async getArticleById(id: number) {
-    return await prisma.article.findUnique({
-      where: { id },
-      include: {
-        category: true,
-        author: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            avatar_url: true
+    const result = await db
+      .select()
+      .from(articles)
+      .leftJoin(categories, eq(articles.category_id, categories.id))
+      .leftJoin(users, eq(articles.author_id, users.id))
+      .where(eq(articles.id, id))
+      .limit(1);
+
+    if (result.length === 0) return null;
+
+    const article = result[0].articles;
+    return {
+      ...article,
+      category: result[0].categories || null,
+      author: result[0].users
+        ? {
+            id: result[0].users.id,
+            name: result[0].users.name,
+            email: result[0].users.email,
+            avatar_url: result[0].users.avatar_url,
           }
-        }
-      }
-    })
+        : null,
+    };
   }
 
   static async getArticleBySlug(slug: string) {
-    return await prisma.article.findUnique({
-      where: { slug },
-      include: {
-        category: true,
-        author: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            avatar_url: true
+    const result = await db
+      .select()
+      .from(articles)
+      .leftJoin(categories, eq(articles.category_id, categories.id))
+      .leftJoin(users, eq(articles.author_id, users.id))
+      .where(eq(articles.slug, slug))
+      .limit(1);
+
+    if (result.length === 0) return null;
+
+    const article = result[0].articles;
+    return {
+      ...article,
+      category: result[0].categories || null,
+      author: result[0].users
+        ? {
+            id: result[0].users.id,
+            name: result[0].users.name,
+            email: result[0].users.email,
+            avatar_url: result[0].users.avatar_url,
           }
-        }
-      }
-    })
+        : null,
+    };
   }
 
   static async createArticle(data: CreateArticleInput) {
-    return await prisma.article.create({
-      data: {
+    const result = await db
+      .insert(articles)
+      .values({
         title: data.title,
         slug: data.slug,
         excerpt: data.excerpt,
         content: data.content,
         featured_image_url: data.featured_image_url,
-        category: data.category_id ? { connect: { id: data.category_id } } : undefined,
-        author: data.author_id ? { connect: { id: data.author_id } } : undefined,
-        status: data.status || 'draft',
+        category_id: data.category_id,
+        author_id: data.author_id,
+        status: data.status || "draft",
         is_featured: data.is_featured || false,
         read_time: data.read_time || 5,
-        published_at: data.status === 'published' ? new Date() : undefined
-      },
-      include: {
-        category: true,
-        author: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            avatar_url: true
-          }
-        }
-      }
-    })
+        published_at: data.status === "published" ? new Date() : undefined,
+      })
+      .returning();
+
+    // 获取完整文章信息（包括关联的分类和作者）
+    return await this.getArticleById(result[0].id);
   }
 
   static async updateArticle(id: number, data: UpdateArticleInput) {
     // Check if status is being changed to published
-    let published_at: Date | undefined | null = undefined
+    let published_at: Date | undefined | null = undefined;
     if (data.status) {
-      const currentArticle = await prisma.article.findUnique({
-        where: { id }
-      })
-      
-      if (currentArticle && currentArticle.status !== 'published' && data.status === 'published') {
-        published_at = new Date()
+      const currentArticle = await this.getArticleById(id);
+
+      if (
+        currentArticle &&
+        currentArticle.status !== "published" &&
+        data.status === "published"
+      ) {
+        published_at = new Date();
       }
     }
-    
-    return await prisma.article.update({
-      where: { id },
-      data: {
+
+    const result = await db
+      .update(articles)
+      .set({
         title: data.title,
         slug: data.slug,
         excerpt: data.excerpt,
         content: data.content,
         featured_image_url: data.featured_image_url,
-        category: data.category_id ? { connect: { id: data.category_id } } : undefined,
+        category_id: data.category_id,
         status: data.status,
         is_featured: data.is_featured,
         read_time: data.read_time,
         published_at,
-        updated_at: new Date()
-      },
-      include: {
-        category: true,
-        author: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            avatar_url: true
-          }
-        }
-      }
-    })
-  }
+        updated_at: new Date(),
+      })
+      .where(eq(articles.id, id))
+      .returning();
 
-  static async deleteArticle(id: number) {
-    return await prisma.article.delete({
-      where: { id }
-    })
-  }
-
-  static async getArticles(filters: {
-    page?: number,
-    limit?: number,
-    category_id?: number,
-    status?: string,
-    is_featured?: boolean
-  }) {
-    const page = filters.page || 1
-    const limit = filters.limit || 10
-    const skip = (page - 1) * limit
-    
-    const where: any = {}
-    
-    if (filters.category_id) {
-      where.category_id = filters.category_id
-    }
-    
-    if (filters.status) {
-      where.status = filters.status
-    }
-    
-    if (filters.is_featured !== undefined) {
-      where.is_featured = filters.is_featured
-    }
-    
-    const [articles, total] = await Promise.all([
-      prisma.article.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy: {
-          created_at: 'desc'
-        },
-        include: {
-          category: true,
-          author: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              avatar_url: true
-            }
-          }
-        }
-      }),
-      prisma.article.count({ where })
-    ])
-
-    return {
-      articles,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit)
-      }
-    }
+    // 获取完整文章信息（包括关联的分类和作者）
+    return await this.getArticleById(result[0].id);
   }
 }

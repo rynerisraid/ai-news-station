@@ -11,16 +11,6 @@ interface UserWithRole {
   role: string
 }
 
-interface ExtendedSession {
-  user: {
-    id: string
-    role: string
-    name?: string | null
-    email?: string | null
-    image?: string | null
-  }
-}
-
 export const { handlers: { GET, POST }, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   secret: process.env.AUTH_SECRET,
@@ -45,7 +35,7 @@ export const { handlers: { GET, POST }, auth, signIn, signOut } = NextAuth({
           const user = await UserService.getUserByEmail(email)
           
           if (!user || !user.is_active) {
-            return null
+            throw new Error("Invalid credentials.")
           }
 
           // 比较密码
@@ -71,20 +61,5 @@ export const { handlers: { GET, POST }, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  callbacks: {
-    async jwt({ token, user }: { token: any; user: any }) {
-      if (user) {
-        token.id = user.id
-        token.role = (user as UserWithRole).role
-      }
-      return token
-    },
-    async session({ session, token }: { session: any; token: any }) {
-      if (session.user) {
-        session.user.id = token.id as string
-        session.user.role = token.role as string
-      }
-      return session
-    },
-  },
+
 })

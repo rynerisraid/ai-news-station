@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   Sidebar,
@@ -14,12 +14,12 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@/components/ui/sidebar"
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Pencil, 
-  Tags, 
+} from "@/components/ui/sidebar";
+import {
+  LayoutDashboard,
+  FileText,
+  Pencil,
+  Tags,
   User,
   BarChart3,
   Settings,
@@ -27,11 +27,12 @@ import {
   ChevronRight,
   ChevronDown,
   Menu,
-  X
-} from "lucide-react"
-import { useState } from "react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+  X,
+} from "lucide-react";
+import { useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { UserProfileDropdown } from "@/components/dashboard/user-profile-dropdown";
 
 const sidebarItems = [
   {
@@ -47,7 +48,7 @@ const sidebarItems = [
       { title: "All Articles", value: "all-articles" },
       { title: "Drafts", value: "drafts" },
       { title: "Published", value: "published" },
-    ]
+    ],
   },
   {
     title: "Create Article",
@@ -77,37 +78,42 @@ const sidebarItems = [
       { title: "General", value: "general-settings" },
       { title: "SEO", value: "seo-settings" },
       { title: "Permissions", value: "permissions" },
-    ]
+    ],
   },
-]
+];
 
 interface User {
-  id: number | string
-  email: string
-  name: string
-  role: string
-  avatar_url?: string
+  id: number | string;
+  email: string;
+  name: string;
+  role: string;
+  avatar_url?: string;
 }
 
 interface DashboardSidebarProps {
-  activeTab: string
-  setActiveTab: (tab: string) => void
-  user: User
-  onLogout: () => void
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
+  user: User;
+  onLogout: () => void;
 }
 
-export function DashboardSidebar({ activeTab, setActiveTab, user, onLogout }: DashboardSidebarProps) {
+export function DashboardSidebar({
+  activeTab,
+  setActiveTab,
+  user,
+  onLogout,
+}: DashboardSidebarProps) {
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({
     articles: false,
-    settings: false
-  })
+    settings: false,
+  });
 
   const toggleExpand = (value: string) => {
-    setExpandedItems(prev => ({
+    setExpandedItems((prev) => ({
       ...prev,
-      [value]: !prev[value]
-    }))
-  }
+      [value]: !prev[value],
+    }));
+  };
 
   return (
     <Sidebar className="border-r flex flex-col h-full">
@@ -139,7 +145,11 @@ export function DashboardSidebar({ activeTab, setActiveTab, user, onLogout }: Da
                       >
                         <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
-                        <ChevronRight className={`ml-auto h-4 w-4 transition-transform ${expandedItems[item.value] ? 'rotate-90' : ''}`} />
+                        <ChevronRight
+                          className={`ml-auto h-4 w-4 transition-transform ${
+                            expandedItems[item.value] ? "rotate-90" : ""
+                          }`}
+                        />
                       </SidebarMenuButton>
                       {expandedItems[item.value] && (
                         <SidebarMenuSub>
@@ -174,29 +184,8 @@ export function DashboardSidebar({ activeTab, setActiveTab, user, onLogout }: Da
 
       {/* Sidebar Footer - 用户信息区域 */}
       <SidebarFooter className="border-t p-4">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <div className="flex items-center gap-3">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.avatar_url || undefined} />
-                <AvatarFallback>
-                  {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col flex-1 overflow-hidden">
-                <span className="text-sm font-medium truncate">{user?.name || "Unnamed User"}</span>
-                <span className="text-xs text-muted-foreground truncate">{user?.email || "No email"}</span>
-              </div>
-            </div>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton onClick={onLogout}>
-              <LogOut className="h-4 w-4" />
-              <span>Logout</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <UserProfileDropdown user={user} />
       </SidebarFooter>
     </Sidebar>
-  )
+  );
 }
